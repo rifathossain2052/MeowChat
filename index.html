@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Meow Chat 🐾</title>
+    <style>
+        body { background-color: #ffe4e1; font-family: 'Comic Sans MS', cursive, sans-serif; margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh; }
+        #login-screen, #chat-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; width: 100%; }
+        #chat-screen { display: none; justify-content: flex-start; }
+        .header { background-color: #ffb6c1; width: 100%; padding: 15px; text-align: center; font-size: 20px; font-weight: bold; color: white; border-bottom: 3px solid #ff69b4; box-sizing: border-box;}
+        
+        .chat-box { flex: 1; width: 100%; max-width: 500px; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; background-image: url('https://www.transparenttextures.com/patterns/cats.png'); box-sizing: border-box;} 
+        
+        .msg { padding: 10px 15px; margin: 5px; border-radius: 20px; max-width: 75%; word-wrap: break-word; font-size: 15px; line-height: 1.4; }
+        .my-msg { background-color: #ff69b4; color: white; align-self: flex-end; border-bottom-right-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .other-msg { background-color: white; color: #ff69b4; align-self: flex-start; border-bottom-left-radius: 5px; border: 1px solid #ff69b4; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        
+        .input-area { display: flex; width: 100%; max-width: 500px; padding: 10px; background: white; border-top: 2px solid #ffb6c1; box-sizing: border-box;}
+        input { flex: 1; padding: 12px; border: 1px solid #ffb6c1; border-radius: 20px; outline: none; font-size: 14px;}
+        button { background-color: #ff69b4; color: white; border: none; padding: 10px 15px; margin-left: 8px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 14px; transition: 0.2s;}
+        button:active { transform: scale(0.95); }
+        
+        .login-box { background: white; padding: 30px; border-radius: 20px; text-align: center; border: 2px solid #ffb6c1; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 85%; max-width: 320px; box-sizing: border-box;}
+        .login-box input { display: block; width: 100%; margin: 10px 0; padding: 12px; box-sizing: border-box;}
+    </style>
+</head>
+<body>
+
+<audio id="notify-sound" src="https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3" preload="auto"></audio>
+
+<div id="login-screen">
+    <div class="login-box">
+        <h2 style="color: #ff69b4; margin-top: 0;">🐾 Meow Chat 🐾</h2>
+        <input type="text" id="username" placeholder="Username (eg: Rifat)">
+        <input type="password" id="password" placeholder="Password (min 6 char)">
+        <button id="login-btn" style="width: 100%; margin-top: 10px;">Login</button>
+        <button id="signup-btn" style="background:#ffb6c1; width: 100%; margin-top:10px; color:#fff;">Sign Up</button>
+    </div>
+</div>
+
+<div id="chat-screen">
+    <div class="header">🐱 Purr-fect Room 🐱</div>
+    <div class="chat-box" id="messages"></div>
+    <div class="input-area">
+        <input type="text" id="msg-input" placeholder="Type a message...">
+        <button id="send-btn">Send 🐾</button>
+    </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+  import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+  // Tomar dewa Firebase Config
+  const firebaseConfig = {
+    apiKey: "AIzaSyCrFso8vwiQSZgBKEcXsKfpubj34LCMVXw",
+    authDomain: "meowchat-b6f99.firebaseapp.com",
+    projectId: "meowchat-b6f99",
+    storageBucket: "meowchat-b6f99.firebasestorage.app",
+    messagingSenderId: "62260339507",
+    appId: "1:62260339507:web:161d70d04f42ef1dd31446",
+    measurementId: "G-31JS825NJH"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const loginScreen = document.getElementById('login-screen');
+  const chatScreen = document.getElementById('chat-screen');
+  const messagesDiv = document.getElementById('messages');
+  const notifySound = document.getElementById('notify-sound');
+
+  // Username ke chupi chupi email bananor trick
+  function getFakeEmail() {
+      const uname = document.getElementById('username').value.trim().toLowerCase();
+      if(!uname) return "";
+      return uname + "@catchat.com";
+  }
+
+  // Login Button
+  document.getElementById('login-btn').addEventListener('click', async () => {
+      const email = getFakeEmail();
+      const pass = document.getElementById('password').value;
+      if(!email || !pass) return alert("Please enter Username and Password!");
+      
+      try {
+          await signInWithEmailAndPassword(auth, email, pass);
+      } catch(error) {
+          alert("Login fail: " + error.message);
+      }
+  });
+  
+  // Sign Up Button
+  document.getElementById('signup-btn').addEventListener('click', async () => {
+      const email = getFakeEmail();
+      const pass = document.getElementById('password').value;
+      if(!email || !pass) return alert("Please enter Username and Password!");
+      if(pass.length < 6) return alert("Password must be at least 6 characters!");
+
+      try {
+          await createUserWithEmailAndPassword(auth, email, pass);
+          alert("Account created successfully! Welcome 🐾");
+      } catch(error) {
+          alert("Signup fail: " + error.message);
+      }
+  });
+
+  let currentUser = null;
+  let unsubscribeSnapshot = null;
+  let isInitialLoad = true;
+
+  // Check if user is logged in
+  onAuthStateChanged(auth, (user) => {
+      if (user) {
+          currentUser = user;
+          loginScreen.style.display = 'none';
+          chatScreen.style.display = 'flex';
+          loadMessages();
+      } else {
+          currentUser = null;
+          loginScreen.style.display = 'flex';
+          chatScreen.style.display = 'none';
+          if(unsubscribeSnapshot) {
+              unsubscribeSnapshot();
+              unsubscribeSnapshot = null;
+          }
+      }
+  });
+
+  // Load Messages & Play Sound
+  function loadMessages() {
+      if(unsubscribeSnapshot) unsubscribeSnapshot();
+      isInitialLoad = true;
+      messagesDiv.innerHTML = '';
+
+      const q = query(collection(db, "chats"), orderBy("timestamp"));
+      
+      unsubscribeSnapshot = onSnapshot(q, (snapshot) => {
+          messagesDiv.innerHTML = '';
+          
+          snapshot.forEach((doc) => {
+              const msgData = doc.data();
+              const msgEl = document.createElement('div');
+              msgEl.classList.add('msg');
+              msgEl.classList.add(msgData.uid === currentUser.uid ? 'my-msg' : 'other-msg');
+              msgEl.innerText = msgData.text;
+              messagesDiv.appendChild(msgEl);
+          });
+          
+          messagesDiv.scrollTop = messagesDiv.scrollHeight; 
+
+          // Play sound for new messages only
+          snapshot.docChanges().forEach((change) => {
+              if (change.type === "added" && !isInitialLoad) {
+                  const newMsg = change.doc.data();
+                  if (newMsg.uid !== currentUser.uid) {
+                      notifySound.play().catch(e => console.log("Sound play error", e));
+                  }
+              }
+          });
+          isInitialLoad = false;
+      }, (error) => {
+          alert("Chat load korte somossa hocche. Firebase Firestore er 'Rules' test mode e ache kina check koro!");
+      });
+  }
+
+  // Send Message
+  document.getElementById('send-btn').addEventListener('click', async () => {
+      const input = document.getElementById('msg-input');
+      const text = input.value.trim();
+      
+      if(text !== "") {
+          input.value = ''; 
+          try {
+              await addDoc(collection(db, "chats"), {
+                  uid: currentUser.uid,
+                  text: text,
+                  timestamp: serverTimestamp()
+              });
+          } catch(error) {
+              alert("Message send fail: " + error.message);
+          }
+      }
+  });
+</script>
+</body>
+  </html>
+

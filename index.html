@@ -5,41 +5,83 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
     <title>Meow Chat 🐾</title>
     <style>
-        /* Sanrio/Cute Pink Theme & Keyboard Fix */
-        /* height: 100dvh use kora hoyeche jate keyboard open hole perfectly adjust hoy */
-        body { background-color: #ffe4e1; font-family: 'Comic Sans MS', 'Quicksand', sans-serif; margin: 0; padding: 0; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+        /* Theme Variables */
+        :root {
+            --bg-color: #ffe4e1;
+            --header-bg: #ffb6c1;
+            --header-border: #ff69b4;
+            --chat-bg: url('https://www.transparenttextures.com/patterns/cats.png');
+            --chat-bg-color: transparent;
+            --my-msg-bg: #ff69b4;
+            --other-msg-bg: white;
+            --other-msg-border: #ffb6c1;
+            --other-msg-text: #ff69b4;
+            --input-area-bg: #fff5f7;
+            --input-bg: white;
+            --text-color: black;
+        }
+
+        /* Dark Mode Variables */
+        body.dark-theme {
+            --bg-color: #121212;
+            --header-bg: #1e1e1e;
+            --header-border: #ff69b4;
+            --chat-bg: none;
+            --chat-bg-color: #1a1a1a;
+            --my-msg-bg: #d84b91;
+            --other-msg-bg: #2d2d2d;
+            --other-msg-border: #444;
+            --other-msg-text: #ffb6c1;
+            --input-area-bg: #1e1e1e;
+            --input-bg: #333;
+            --text-color: white;
+        }
+
+        /* Layout Fixes for Keyboard */
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-color);
+            font-family: 'Comic Sans MS', 'Quicksand', sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            /* Fixed positioning helps with mobile keyboard issues */
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: flex; 
+            flex-direction: column; 
+        }
+
         #login-screen, #chat-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; width: 100%; }
         #chat-screen { display: none; justify-content: flex-start; }
         
-        .header { background-color: #ffb6c1; width: 100%; padding: 15px; text-align: center; font-size: 22px; font-weight: bold; color: white; border-bottom: 3px solid #ff69b4; box-sizing: border-box; box-shadow: 0 4px 6px rgba(0,0,0,0.05); z-index: 10;}
+        /* Header with Buttons */
+        .header { background-color: var(--header-bg); width: 100%; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: bold; color: white; border-bottom: 3px solid var(--header-border); box-sizing: border-box; z-index: 10;}
+        .header-btns { background: none; border: none; font-size: 20px; cursor: pointer; padding: 5px; }
         
-        /* Chat Box & Background */
-        .chat-box { flex: 1; width: 100%; max-width: 600px; overflow-y: auto; padding: 15px 10px; display: flex; flex-direction: column; background-image: url('https://www.transparenttextures.com/patterns/cats.png'); box-sizing: border-box; scroll-behavior: smooth;} 
+        /* Chat Box */
+        .chat-box { flex: 1; width: 100%; max-width: 600px; overflow-y: auto; padding: 15px 10px; display: flex; flex-direction: column; background-image: var(--chat-bg); background-color: var(--chat-bg-color); box-sizing: border-box; scroll-behavior: smooth;} 
         
-        /* Message Layout */
         .msg-wrapper { display: flex; flex-direction: column; max-width: 80%; margin-bottom: 12px; }
         .my-wrapper { align-self: flex-end; align-items: flex-end; }
         .other-wrapper { align-self: flex-start; align-items: flex-start; }
         
-        .sender-name { font-size: 11px; color: #d84b91; margin-bottom: 3px; font-weight: bold; text-transform: capitalize;}
+        .sender-name { font-size: 11px; color: var(--other-msg-text); margin-bottom: 3px; font-weight: bold; text-transform: capitalize;}
         
         .msg-bubble { padding: 10px 15px; border-radius: 20px; font-size: 15px; line-height: 1.4; word-wrap: break-word; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
-        .my-msg { background-color: #ff69b4; color: white; border-bottom-right-radius: 4px; }
-        .other-msg { background-color: white; color: #ff69b4; border: 1.5px solid #ffb6c1; border-bottom-left-radius: 4px; }
+        .my-msg { background-color: var(--my-msg-bg); color: white; border-bottom-right-radius: 4px; }
+        .other-msg { background-color: var(--other-msg-bg); color: var(--other-msg-text); border: 1.5px solid var(--other-msg-border); border-bottom-left-radius: 4px; }
         
-        /* Time and Seen Status */
         .msg-info { font-size: 10px; color: #a9a9a9; margin-top: 3px; display: flex; gap: 8px; align-items: center;}
         .seen-text { color: #ff69b4; font-weight: bold; font-size: 9px;}
 
         /* Input Area */
-        .input-area { display: flex; width: 100%; max-width: 600px; padding: 10px; background: #fff5f7; border-top: 2px solid #ffb6c1; box-sizing: border-box; align-items: center;}
-        input { flex: 1; padding: 12px 15px; border: 2px solid #ffb6c1; border-radius: 25px; outline: none; font-size: 15px; background: white;}
-        input:focus { border-color: #ff69b4; }
-        button.send-btn { background-color: #ff69b4; color: white; border: none; padding: 12px 18px; margin-left: 8px; border-radius: 25px; cursor: pointer; font-weight: bold; font-size: 15px; transition: 0.2s; box-shadow: 0 3px 6px rgba(255, 105, 180, 0.3);}
+        .input-area { display: flex; width: 100%; max-width: 600px; padding: 10px; background: var(--input-area-bg); border-top: 2px solid var(--header-border); box-sizing: border-box; align-items: center;}
+        input { flex: 1; padding: 12px 15px; border: 2px solid var(--header-border); border-radius: 25px; outline: none; font-size: 15px; background: var(--input-bg); color: var(--text-color);}
+        button.send-btn { background-color: #ff69b4; color: white; border: none; padding: 12px 18px; margin-left: 8px; border-radius: 25px; cursor: pointer; font-weight: bold; font-size: 15px; transition: 0.2s;}
         button.send-btn:active { transform: scale(0.92); }
         
         /* Login Box */
-        .login-box { background: rgba(255, 255, 255, 0.9); padding: 35px 25px; border-radius: 25px; text-align: center; border: 3px solid #ffb6c1; box-shadow: 0 8px 20px rgba(255, 105, 180, 0.15); width: 85%; max-width: 320px; box-sizing: border-box;}
+        .login-box { background: var(--input-bg); padding: 35px 25px; border-radius: 25px; text-align: center; border: 3px solid var(--header-border); width: 85%; max-width: 320px; box-sizing: border-box;}
         .login-box input { display: block; width: 100%; margin: 12px 0; padding: 14px; box-sizing: border-box; font-size: 14px;}
         .login-box button { width: 100%; padding: 12px; border-radius: 20px; border: none; font-weight: bold; font-size: 16px; margin-top: 10px; cursor: pointer;}
         #login-btn { background-color: #ff69b4; color: white; }
@@ -61,17 +103,21 @@
 </div>
 
 <div id="chat-screen">
-    <div class="header">🐱 Purr-fect Room 🐱</div>
+    <div class="header">
+        <button id="theme-btn" class="header-btns">🌙</button>
+        <span>🐱 Meow Chat 🐾</span>
+        <button id="logout-btn" class="header-btns">🚪</button>
+    </div>
     <div class="chat-box" id="messages"></div>
     <div class="input-area">
         <input type="text" id="msg-input" placeholder="Type a message..." autocomplete="off">
-        <button class="send-btn" id="send-btn">Send 🐾</button>
+        <button class="send-btn" id="send-btn">Send</button>
     </div>
 </div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
   import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -94,6 +140,27 @@
   const notifySound = document.getElementById('notify-sound');
   const msgInput = document.getElementById('msg-input');
 
+  // --- Theme Logic ---
+  const themeBtn = document.getElementById('theme-btn');
+  let isDark = false;
+  themeBtn.addEventListener('click', () => {
+      isDark = !isDark;
+      if (isDark) {
+          document.body.classList.add('dark-theme');
+          themeBtn.innerText = '☀️';
+      } else {
+          document.body.classList.remove('dark-theme');
+          themeBtn.innerText = '🌙';
+      }
+  });
+
+  // --- Logout Logic ---
+  document.getElementById('logout-btn').addEventListener('click', () => {
+      signOut(auth).then(() => {
+          messagesDiv.innerHTML = '';
+      }).catch((error) => alert("Logout fail: " + error.message));
+  });
+
   function extractUsername(email) {
       if(!email) return "Someone";
       return email.split('@')[0];
@@ -111,18 +178,18 @@
       const pass = document.getElementById('password').value;
       if(!email || !pass) return alert("Username ar Password dao please!");
       try { await signInWithEmailAndPassword(auth, email, pass); } 
-      catch(error) { alert("Login e somossa: " + error.message); }
+      catch(error) { alert("Login fail! Check credentials."); }
   });
   
   document.getElementById('signup-btn').addEventListener('click', async () => {
       const email = getFakeEmail();
       const pass = document.getElementById('password').value;
       if(!email || !pass) return alert("Username ar Password dao please!");
-      if(pass.length < 6) return alert("Password kompokkhe 6 character er hote hobe!");
+      if(pass.length < 6) return alert("Password kompokkhe 6 character lagbe!");
       try {
           await createUserWithEmailAndPassword(auth, email, pass);
           alert("Account toiri hoyeche! Welcome 🐾");
-      } catch(error) { alert("Signup e somossa: " + error.message); }
+      } catch(error) { alert("Signup fail: " + error.message); }
   });
 
   let currentUser = null;
@@ -137,6 +204,7 @@
           loginScreen.style.display = 'none';
           chatScreen.style.display = 'flex';
           loadMessages();
+          setTimeout(() => { messagesDiv.scrollTop = messagesDiv.scrollHeight; }, 300);
       } else {
           currentUser = null;
           loginScreen.style.display = 'flex';
@@ -162,7 +230,7 @@
               const isMyMsg = msgData.uid === currentUser.uid;
               const senderName = extractUsername(msgData.senderEmail);
               
-              let timeString = "Sending...";
+              let timeString = "...";
               if (msgData.timestamp) {
                   const date = msgData.timestamp.toDate();
                   timeString = date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
@@ -170,10 +238,7 @@
 
               if (!isMyMsg && !msgData.seen) {
                   const docRef = doc(db, "chats", docId);
-                  updateDoc(docRef, { 
-                      seen: true, 
-                      seenBy: currentUname 
-                  }).catch(err => console.log(err));
+                  updateDoc(docRef, { seen: true, seenBy: currentUname }).catch(e=>console.log(e));
               }
 
               const wrapperEl = document.createElement('div');
@@ -194,7 +259,7 @@
               
               let infoHtml = `<span>${timeString}</span>`;
               if (isMyMsg && msgData.seen) {
-                  infoHtml += `<span class="seen-text">👀 Seen by ${msgData.seenBy}</span>`;
+                  infoHtml += `<span class="seen-text">👀 Seen</span>`;
               }
               infoEl.innerHTML = infoHtml;
 
@@ -211,37 +276,28 @@
               if (change.type === "added" && !isInitialLoad) {
                   const newMsg = change.doc.data();
                   if (newMsg.uid !== currentUser.uid) {
-                      notifySound.play().catch(e => console.log("Sound disabled by browser"));
+                      notifySound.play().catch(e => console.log(e));
                   }
               }
           });
           isInitialLoad = false;
-      }, (error) => {
-          console.error("Chat load error:", error);
       });
   }
 
-  // --- Keyboard Fix Logic ---
-  // Jokhon input box e tap korbe, tokhon ektu wait kore chat ekdom niche niye jabe
-  msgInput.addEventListener('focus', () => {
-      setTimeout(() => {
+  // --- PRO Keyboard Fix (Visual Viewport) ---
+  if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+          document.body.style.height = window.visualViewport.height + 'px';
           messagesDiv.scrollTop = messagesDiv.scrollHeight;
-      }, 300); // 300ms delay keyboard popup howar jonno
-  });
-
-  // Window resize holeo jeno auto niche ashe (keyboard popup er karone)
-  window.addEventListener('resize', () => {
-      messagesDiv.scrollTop = messagesDiv.scrollHeight;
-  });
+      });
+  }
 
   // --- Send Message ---
   document.getElementById('send-btn').addEventListener('click', async () => {
       const text = msgInput.value.trim();
-      
       if(text !== "") {
           msgInput.value = ''; 
-          // Scroll bottom right after sending
-          setTimeout(() => { messagesDiv.scrollTop = messagesDiv.scrollHeight; }, 50);
+          setTimeout(() => { messagesDiv.scrollTop = messagesDiv.scrollHeight; }, 10);
           try {
               await addDoc(collection(db, "chats"), {
                   uid: currentUser.uid,
@@ -252,10 +308,10 @@
                   seenBy: ""
               });
           } catch(error) {
-              alert("Message pathate somossa hocche!");
+              console.error(error);
           }
       }
-      msgInput.focus(); // Keep keyboard open after sending
+      msgInput.focus(); 
   });
 
   msgInput.addEventListener('keypress', function (e) {
@@ -266,4 +322,3 @@
 </script>
 </body>
 </html>
-            
